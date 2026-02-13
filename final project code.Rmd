@@ -1,0 +1,115 @@
+# Bios 7080 Final Project Code
+
+```{r}
+# load libraries
+library(lme4)
+library(ggplot2)
+library(readr)
+library(lmerTest)
+library(emmeans)
+```
+
+```{r}
+# upload data
+data <- read.csv("All_Collected_Data_coded.csv")
+head(data)
+```
+
+```{r}
+data$STRAIN <- as.factor(data$STRAIN)
+data$EE <- as.factor(data$EE)
+data$CAGETYPE <- as.factor(data$CAGETYPE)
+
+# Recode all 9999s to NA
+data[data == 9999] <- NA
+```
+
+## Cortisol
+
+```{r}
+# Fit the split-plot model with cage as a random effect
+model_cort <- lmer(CORT_X ~ STRAIN * EE * CAGETYPE + (1 | CAGE), data = data)
+
+# View results
+summary(model_cort)
+```
+
+```{r}
+anova(model_cort)
+
+```
+
+```{r}
+emmeans(model_cort, pairwise ~ CAGETYPE * STRAIN)
+```
+
+```{r}
+plot(model_cort)
+qqnorm(residuals(model_cort))
+qqline(residuals(model_cort))
+```
+
+```{r}
+emmip(model_cort, STRAIN ~ CAGETYPE)
+emmip(model_cort, STRAIN ~ EE)
+```
+
+## Spleen Weight
+
+```{r}
+model_spleen <- lmer(SPLEEN_WEIGHT_X ~ STRAIN * EE * CAGETYPE + (1 | CAGE) + (1 | CAGE:STRAIN), data = data)
+```
+
+```{r}
+summary(model_spleen)
+```
+
+```{r}
+anova(model_spleen)
+```
+
+```{r}
+plot(model_spleen)
+qqnorm(residuals(model_spleen))
+qqline(residuals(model_spleen))
+```
+
+## Growth
+
+```{r}
+model_growth <- lmer(GROWTH_X ~ STRAIN * EE * CAGETYPE + (1 | CAGE) + (1 | CAGE:STRAIN), data = data)
+```
+
+```{r}
+summary(model_growth)
+```
+
+```{r}
+anova(model_growth)
+```
+
+```{r}
+plot(model_growth)
+qqnorm(residuals(model_growth))
+qqline(residuals(model_growth))
+```
+
+## Activity
+
+```{r}
+model_activity <- lmer(ACTIVITY ~ STRAIN * EE * CAGETYPE + (1 | CAGE) + (1 | CAGE:STRAIN), data = data)
+```
+
+```{r}
+summary(model_activity)
+```
+
+```{r}
+anova(model_activity)
+```
+
+```{r}
+plot(model_activity)
+qqnorm(residuals(model_activity))
+qqline(residuals(model_activity))
+```
